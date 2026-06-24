@@ -1,0 +1,136 @@
+schema: hermes-paperclip-factory-phase-tracking/v1
+repo: /home/ubuntu/workspace/paperclip-factory-kit-hermes
+source_repo: https://github.com/tayiorbeii/paperclip-factory-kit
+plan: docs/plans/paperclip-hermes-factory-port-plan.md
+tracking_doc: tracking/git-phases.md
+bootstrap_branch: main
+created_by: Hermes Agent
+rules:
+  phase_branch_required: true
+  external_lanes_require_worktree: true
+  hermes_verification_required: true
+  kanban_comments_include_git_tracking: true
+  commit_message_phase_required: true
+phases:
+- id: '00'
+  slug: source-and-target
+  title: Preserve source and define target
+  branch: feat/phase-00-source-and-target
+  status: scaffolded
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - hermes/README.md
+  - docs/plans/paperclip-hermes-factory-port-plan.md
+  - tracking/git-phases.md
+  - tracking/phase-status.yaml
+  verification:
+  - git status --short --branch
+  - test -f docs/plans/paperclip-hermes-factory-port-plan.md
+- id: '01'
+  slug: inventory
+  title: Build conversion inventory
+  branch: feat/phase-01-inventory
+  status: planned
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - hermes/manifest.yaml
+  - hermes/skill-classification.yaml
+  - scripts/generate-hermes-manifest.ts
+  - scripts/classify-skills.ts
+  verification:
+  - bun run scripts/generate-hermes-manifest.ts
+  - bun run scripts/classify-skills.ts
+  - bun run scripts/verify-hermes-port.ts --source-only
+- id: '02'
+  slug: role-skills
+  title: Generate role skills
+  branch: feat/phase-02-role-skills
+  status: planned
+  owner_profile: factory-planner
+  primary_artifacts:
+  - scripts/generate-role-skills.ts
+  - skills/roles/
+  verification:
+  - find skills/roles -name SKILL.md | wc -l
+  - rg "## Hermes Operating Rules|## Output Contract|## Kanban Worker Behavior" skills/roles
+- id: '03'
+  slug: method-skills
+  title: Generate method skills
+  branch: feat/phase-03-method-skills
+  status: planned
+  owner_profile: factory-planner
+  primary_artifacts:
+  - scripts/generate-method-skills.ts
+  - skills/methods/
+  verification:
+  - find skills/methods -name SKILL.md | wc -l
+  - rg "~/.claude|AskUserQuestion|ExitPlanMode" skills/methods || true
+- id: '04'
+  slug: workflow-skills
+  title: Generate workflow skills and Kanban templates
+  branch: feat/phase-04-workflow-skills
+  status: planned
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - skills/workflows/
+  - templates/kanban/
+  - templates/prompts/
+  verification:
+  - test -f skills/workflows/pfk-spawn-company/SKILL.md
+  - test -f templates/kanban/spawn-company.yaml
+- id: '05'
+  slug: profiles
+  title: Generate Hermes profile templates
+  branch: feat/phase-05-profiles
+  status: planned
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - profiles/
+  - scripts/install-profiles.ts
+  verification:
+  - find hermes/profiles -maxdepth 2 -name SOUL.md | wc -l
+  - find hermes/profiles -maxdepth 2 -name config.yaml | wc -l
+- id: '06'
+  slug: agent-lanes
+  title: Build Claude Code, Codex, and Pi lane skills
+  branch: feat/phase-06-agent-lanes
+  status: planned
+  owner_profile: factory-builder
+  primary_artifacts:
+  - skills/lanes/pfk-claude-code-lane/SKILL.md
+  - skills/lanes/pfk-codex-lane/SKILL.md
+  - skills/lanes/pfk-pi-lane/SKILL.md
+  verification:
+  - test -f skills/lanes/pfk-claude-code-lane/SKILL.md
+  - test -f skills/lanes/pfk-codex-lane/SKILL.md
+  - test -f skills/lanes/pfk-pi-lane/SKILL.md
+  - command -v claude || true
+  - command -v codex || true
+- id: '07'
+  slug: installer-verifier
+  title: Runtime installer and verifier
+  branch: feat/phase-07-installer-verifier
+  status: planned
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - scripts/install-hermes-port.ts
+  - scripts/verify-hermes-port.ts
+  verification:
+  - bun run scripts/install-hermes-port.ts --dry-run
+  - bun run scripts/verify-hermes-port.ts
+- id: 08
+  slug: pilot-runs
+  title: First pilot runs
+  branch: feat/phase-08-pilot-runs
+  status: planned
+  owner_profile: factory-orchestrator
+  primary_artifacts:
+  - hermes/pilots/
+  - hermes/factory-runs/
+  verification:
+  - test -d hermes/pilots
+  - test -d hermes/factory-runs
+external_lane_branch_patterns:
+  claude: claude/<phase>/<task-id>-<slug>
+  codex: codex/<phase>/<task-id>-<slug>
+  pi: pi/<phase>/<task-id>-<slug>

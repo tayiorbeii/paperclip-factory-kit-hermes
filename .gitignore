@@ -1,0 +1,40 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.sqlite
+*.db
+*.log
+.DS_Store
+node_modules/
+dist/
+build/
+.cache/
+.tmp/
+tmp/
+
+# Hermes local/private state
+.hermes/auth.json
+.hermes/state.db
+.hermes/state.db-*
+.hermes/logs/
+.hermes/sessions/
+.hermes/memories/
+.hermes/profiles/*/.env
+.hermes/profiles/*/auth.json
+.hermes/profiles/*/state.db
+.hermes/profiles/*/logs/
+.hermes/profiles/*/sessions/
+.hermes/factory-runs/
+
+# Agent auth/session state
+.codex/
+.claude/
+.pi/
+
+# Temporary external lane worktrees
+.worktrees/

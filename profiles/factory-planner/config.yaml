@@ -1,0 +1,6 @@
+terminal:
+  backend: local
+  cwd: ""
+
+agent:
+  max_turns: 90

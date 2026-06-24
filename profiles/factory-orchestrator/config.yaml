@@ -1,0 +1,9 @@
+terminal:
+  backend: local
+  cwd: ""
+
+agent:
+  max_turns: 90
+
+kanban:
+  dispatch_in_gateway: true
