@@ -4,6 +4,8 @@ set -euo pipefail
 DRY_RUN=0
 PROFILE_SET="five"
 PROJECT_CWD=""
+INSTALL_SKILLS=1
+SKILL_MODE="mapped"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -19,17 +21,29 @@ while [[ $# -gt 0 ]]; do
       PROJECT_CWD="${2:-}"
       shift 2
       ;;
+    --skip-skills)
+      INSTALL_SKILLS=0
+      shift
+      ;;
+    --skill-mode)
+      SKILL_MODE="${2:-}"
+      shift 2
+      ;;
     -h|--help)
       cat <<'USAGE'
-Usage: scripts/install-profiles.sh [--dry-run] [--profile-set five] [--project-cwd /absolute/project/path]
+Usage: scripts/install-profiles.sh [--dry-run] [--profile-set five] [--project-cwd /absolute/project/path] [--skip-skills] [--skill-mode mapped|all]
 
 Installs Paperclip Factory Kit Hermes profile templates into ~/.hermes/profiles/.
 Existing SOUL.md and config.yaml files are backed up before replacement.
+By default, also installs copied Paperclip skills from skills/paperclip/.
 
 Options:
   --dry-run              Print actions without changing profiles.
   --profile-set five     Install the initial five-profile factory set. Currently the only supported set.
   --project-cwd PATH     Set terminal.cwd in installed config.yaml files.
+  --skip-skills          Install/update profiles only; do not install Paperclip skills.
+  --skill-mode mapped    Install role-mapped skill subsets (default).
+  --skill-mode all       Install every copied Paperclip skill into every factory profile.
 USAGE
       exit 0
       ;;
@@ -42,6 +56,10 @@ done
 
 if [[ "$PROFILE_SET" != "five" ]]; then
   echo "only --profile-set five is currently implemented" >&2
+  exit 2
+fi
+if [[ "$SKILL_MODE" != "mapped" && "$SKILL_MODE" != "all" ]]; then
+  echo "--skill-mode must be mapped or all" >&2
   exit 2
 fi
 
@@ -137,4 +155,12 @@ done
 echo "installed profile templates: ${PROFILES[*]}"
 if [[ -n "$PROJECT_CWD" ]]; then
   echo "terminal.cwd set to: $PROJECT_CWD"
+fi
+
+if [[ "$INSTALL_SKILLS" == "1" ]]; then
+  skill_args=(--profile-set "$PROFILE_SET" --mode "$SKILL_MODE")
+  if [[ "$DRY_RUN" == "1" ]]; then
+    skill_args=(--dry-run "${skill_args[@]}")
+  fi
+  run "$ROOT/scripts/install-paperclip-skills.sh" "${skill_args[@]}"
 fi

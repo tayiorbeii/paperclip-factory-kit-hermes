@@ -46,7 +46,7 @@ Before every commit, run:
 scripts/verify-no-secrets.sh
 ```
 
-## Install profile templates
+## Install profile templates + Paperclip skills
 
 Dry run:
 
@@ -54,7 +54,7 @@ Dry run:
 scripts/install-profiles.sh --dry-run
 ```
 
-Install five-profile factory set:
+Install the five-profile factory set and role-mapped Paperclip skills:
 
 ```bash
 scripts/install-profiles.sh
@@ -70,7 +70,21 @@ factory-reviewer
 factory-release-retro
 ```
 
-It backs up existing `SOUL.md` and `config.yaml` files before replacing them.
+It backs up existing `SOUL.md` and `config.yaml` files before replacing them, then installs copied Paperclip skills from `skills/paperclip/` into each profile under `~/.hermes/profiles/<profile>/skills/paperclip/`.
+
+Default skill install mode is `mapped`, which gives each profile the skills most relevant to its role. Use `--skill-mode all` to install all copied Paperclip skills into every profile, or `--skip-skills` to update only `SOUL.md` and `config.yaml`.
+
+```bash
+scripts/install-profiles.sh --skill-mode mapped
+scripts/install-profiles.sh --skill-mode all
+scripts/install-profiles.sh --skip-skills
+```
+
+To refresh the vendored skills from a local `paperclip-factory-kit` checkout:
+
+```bash
+scripts/sync-paperclip-skills.sh --source /home/ubuntu/workspace/paperclip-factory-kit/skills
+```
 
 ## Core invariant
 
